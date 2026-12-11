@@ -8,7 +8,13 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
 
+import net.fabricmc.fabric.api.permission.v1.PermissionNode;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,8 +61,7 @@ public class ShowAllAdvsEntry implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
             dispatcher.register(Commands.literal(MOD_ID)
                     .then(Commands.literal("reloadconfig")
-                            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN)
-                                    || source.isPlayer() && source.getServer().isSingleplayerOwner(source.getPlayer().nameAndId()))
+                            .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath(ShowAllAdvsEntry.MOD_ID, "reloadconfig"), PermissionLevel.ADMINS))
                             .executes(ctx -> {
                                 try {
                                     ShowAllAdvsEntry.getInstance().reloadConfig();
